@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TalentScope AI 人才全景评估</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">TS</div>
+          <div>
+            <p class="eyebrow">TalentScope AI</p>
+            <h1>候选者人才全景评估</h1>
+          </div>
+        </div>
+        <div class="status-pill" id="statusPill">测评未开始</div>
+      </header>
+
+      <main>
+        <section class="step-panel active" data-step="intro">
+          <div class="intro-grid">
+            <div class="intro-copy">
+              <p class="section-kicker">AI 辅助招聘与职业发展</p>
+              <h2>上传简历，完成测评，生成全方位人才画像。</h2>
+              <p>
+                系统会结合简历信息、职场情境选择和四词迫选题，输出总体评价、五大模块分数、
+                30 个子维度解释，以及候选者的简历背景画像。
+              </p>
+              <div class="intro-actions">
+                <button class="primary-btn" data-next="resume">开始测评</button>
+                <button class="ghost-btn" id="fillDemoBtn">填入演示样例</button>
+              </div>
+            </div>
+            <div class="visual-board" aria-label="人才评估模块示意">
+              <div class="score-ring">
+                <span>86</span>
+                <small>综合潜力</small>
+              </div>
+              <div class="metric-strip teal"></div>
+              <div class="metric-strip orange"></div>
+              <div class="metric-strip green"></div>
+              <div class="module-cloud">
+                <span>抱负能量</span>
+                <span>思维模式</span>
+                <span>情绪适应</span>
+                <span>人际互动</span>
+                <span>任务执行</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="resume">
+          <div class="panel-heading">
+            <p class="section-kicker">Step 1 / 4</p>
+            <h2>填写目标岗位与简历信息</h2>
+            <p>简历信息用于补充岗位匹配度，不会替代测评题对人格与行为倾向的判断。</p>
+          </div>
+          <div class="form-grid">
+            <label>
+              目标岗位
+              <input id="targetRole" type="text" placeholder="例如：人力资源专员、运营实习生、产品助理" />
+            </label>
+            <label>
+              候选人姓名或昵称
+              <input id="candidateName" type="text" placeholder="例如：陈同学" />
+            </label>
+          </div>
+          <label class="resume-upload">
+            <span>上传简历文件（原型展示入口）</span>
+            <input id="resumeFile" type="file" accept=".txt,.pdf,.doc,.docx" />
+          </label>
+          <label>
+            粘贴简历文本
+            <textarea
+              id="resumeText"
+              rows="10"
+              placeholder="粘贴教育经历、实习经历、项目经验、技能证书等内容。"
+            ></textarea>
+          </label>
+          <div class="nav-row">
+            <button class="ghost-btn" data-prev="intro">返回</button>
+            <button class="primary-btn" data-next="scenario">进入情境测评</button>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="scenario">
+          <div class="panel-heading compact">
+            <p class="section-kicker">Step 2 / 4</p>
+            <h2>职场情境选择</h2>
+            <p>请根据第一反应选择更接近你的做法。题目不会显示真实测评维度。</p>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><span id="scenarioProgress"></span></div>
+            <strong id="scenarioCount">0 / 12</strong>
+          </div>
+          <div id="scenarioList" class="question-list"></div>
+          <div class="nav-row">
+            <button class="ghost-btn" data-prev="resume">返回</button>
+            <button class="primary-btn" data-next="forced">进入词语测评</button>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="forced">
+          <div class="panel-heading compact">
+            <p class="section-kicker">Step 3 / 4</p>
+            <h2>四词迫选题</h2>
+            <p>每组词语中，请分别选择一个“最符合”和一个“最不符合”。两项不能相同。</p>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><span id="forcedProgress"></span></div>
+            <strong id="forcedCount">0 / 10</strong>
+          </div>
+          <div id="forcedList" class="forced-list"></div>
+          <div class="nav-row">
+            <button class="ghost-btn" data-prev="scenario">返回</button>
+            <button class="primary-btn" id="generateBtn">生成评估报告</button>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="loading">
+          <div class="loading-card">
+            <div class="scanner"></div>
+            <p class="section-kicker">AI 正在整合信息</p>
+            <h2>正在生成全景人才画像</h2>
+            <p id="loadingText">识别简历关键词与岗位相关性...</p>
+          </div>
+        </section>
+
+        <section class="step-panel report-panel" data-step="report">
+          <div class="report-hero">
+            <div>
+              <p class="section-kicker">TalentScope Report</p>
+              <h2 id="reportTitle">人才全景评估报告</h2>
+              <p id="reportSummary"></p>
+            </div>
+            <div class="report-score">
+              <span id="overallScore">0</span>
+              <small>综合评估</small>
+            </div>
+          </div>
+
+          <div id="candidateView" class="report-view active">
+            <section class="overview-grid">
+              <div class="chart-card">
+                <h3>五大模块总览</h3>
+                <svg id="lineChart" viewBox="0 0 760 280" role="img" aria-label="五大模块评分折线图"></svg>
+              </div>
+              <div class="insight-card">
+                <h3>核心特征</h3>
+                <div id="traitTags" class="tag-cloud"></div>
+                <h3>适合的岗位环境</h3>
+                <ul id="fitList"></ul>
+              </div>
+            </section>
+
+            <section class="resume-profile-card">
+              <div class="section-title inline-title">
+                <h3>简历信息提取</h3>
+                <p>根据候选者上传的简历自动识别，用于补充人才画像的背景信息。</p>
+              </div>
+              <div class="resume-profile-grid">
+                <article>
+                  <h4>英语能力</h4>
+                  <div id="englishList" class="resume-items"></div>
+                </article>
+                <article>
+                  <h4>技能工具</h4>
+                  <div id="skillList" class="resume-items skill-items"></div>
+                </article>
+              </div>
+            </section>
+
+            <section>
+              <div class="section-title">
+                <h3>模块详解</h3>
+                <p>绿色代表相对高分项，黄色代表需要发展或情境化观察的项目。</p>
+              </div>
+              <div id="moduleDetails" class="module-details"></div>
+            </section>
+          </div>
+
+          <div class="nav-row report-actions">
+            <button class="ghost-btn" id="restartBtn">重新测评</button>
+            <button class="primary-btn" id="printBtn">打印 / 导出报告</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
