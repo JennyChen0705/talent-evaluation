@@ -59,6 +59,12 @@ const explanations = {
   意志力: ["遇到困难后不轻易放弃。", "持续受阻时需要阶段性反馈维持动力。"],
 };
 
+const scoreSourceWeights = [
+  { name: "情境判断题", value: 40 },
+  { name: "四词迫选", value: 30 },
+  { name: "工作偏好排序", value: 30 },
+];
+
 const scenarioQuestions = [
   {
     text: "你刚加入一个项目组，发现大家对任务优先级理解不一致，你会怎么做？",
@@ -168,6 +174,42 @@ const scenarioQuestions = [
       { text: "是否符合组织规范和交付要求", traits: ["规范意识", "责任感", "审慎性"] },
     ],
   },
+  {
+    text: "你接到一份需要跨部门配合的任务，但对方回复很慢，你更可能？",
+    options: [
+      { text: "先把需要对方确认的信息整理成清单，减少沟通成本", traits: ["条理性", "责任感", "审慎性"] },
+      { text: "主动换一种方式联系对方，推动事情继续往前走", traits: ["主动性", "说服力", "开放性"] },
+      { text: "先完成自己能推进的部分，避免整体停滞", traits: ["独立性", "意志力", "抗压性"] },
+      { text: "理解对方可能也有压力，适当调整沟通节奏", traits: ["同理心", "支持性", "情绪稳定"] },
+    ],
+  },
+  {
+    text: "如果你负责整理一批候选人信息，时间充足但内容复杂，你会先？",
+    options: [
+      { text: "建立统一表格和字段规则，再逐条录入", traits: ["规范意识", "条理性", "审慎性"] },
+      { text: "先浏览整体情况，抓出最需要关注的候选人", traits: ["洞察力", "理性分析", "决断力"] },
+      { text: "思考是否可以用工具提高处理效率", traits: ["创新性", "求知欲", "活力"] },
+      { text: "先确认交付口径，避免后续反复修改", traits: ["责任感", "开放性", "信任感"] },
+    ],
+  },
+  {
+    text: "当团队需要有人承担一项不太显眼但很重要的后台工作时，你通常会？",
+    options: [
+      { text: "如果它影响结果，我愿意主动接下来", traits: ["责任感", "主动性", "意志力"] },
+      { text: "先评估自己的时间，再决定是否承担", traits: ["审慎性", "理性分析", "独立性"] },
+      { text: "和大家商量更合理的分工方式", traits: ["支持性", "开放性", "信任感"] },
+      { text: "把它看作熟悉流程和积累经验的机会", traits: ["求知欲", "乐观性", "变化适应"] },
+    ],
+  },
+  {
+    text: "面对一项结果评价不清晰的任务，你更在意先弄清楚？",
+    options: [
+      { text: "最终交付物的标准和验收方式", traits: ["规范意识", "责任感", "条理性"] },
+      { text: "这项任务背后的真实目标", traits: ["洞察力", "前瞻性", "理性分析"] },
+      { text: "是否有尝试新方法的空间", traits: ["创新性", "变化适应", "求知欲"] },
+      { text: "相关人对结果的期待是否一致", traits: ["开放性", "说服力", "同理心"] },
+    ],
+  },
 ];
 
 const forcedGroups = [
@@ -181,6 +223,10 @@ const forcedGroups = [
   ["能坚持到最后", "善于理解他人", "喜欢打破常规", "做决定前会验证"],
   ["保持积极预期", "善于推动他人", "擅长归纳整理", "不轻易随大流"],
   ["愿意尝试未知", "注意流程边界", "能看见本质", "乐于分享资源"],
+  ["面对压力不慌乱", "愿意承担责任", "喜欢系统学习", "善于建立关系"],
+  ["重视长期规划", "敢于快速拍板", "能够复盘改进", "愿意照顾团队"],
+  ["偏好独立推进", "善于发现机会", "遵守交付标准", "乐于接受建议"],
+  ["遇阻仍能坚持", "关注细节风险", "表达清晰有力", "保持好奇心"],
 ];
 
 const wordTraitMap = {
@@ -224,12 +270,104 @@ const wordTraitMap = {
   注意流程边界: ["规范意识", "责任感"],
   能看见本质: ["洞察力", "理性分析"],
   乐于分享资源: ["支持性", "信任感"],
+  面对压力不慌乱: ["抗压性", "情绪稳定"],
+  愿意承担责任: ["责任感", "主动性"],
+  喜欢系统学习: ["求知欲", "条理性"],
+  善于建立关系: ["乐群性", "开放性"],
+  重视长期规划: ["前瞻性", "成功愿望"],
+  敢于快速拍板: ["决断力", "独立性"],
+  能够复盘改进: ["谦逊度", "洞察力"],
+  愿意照顾团队: ["同理心", "支持性"],
+  偏好独立推进: ["独立性", "意志力"],
+  善于发现机会: ["创新性", "前瞻性"],
+  遵守交付标准: ["规范意识", "审慎性"],
+  乐于接受建议: ["开放性", "谦逊度"],
+  遇阻仍能坚持: ["意志力", "恢复力"],
+  关注细节风险: ["审慎性", "批判性"],
+  表达清晰有力: ["说服力", "自我肯定"],
+  保持好奇心: ["求知欲", "活力"],
 };
+
+const rankingGroups = [
+  {
+    text: "接到一个边界不清的新任务时，你通常会把哪类动作排在前面？",
+    items: [
+      { text: "拆解目标、列出交付节点", traits: ["条理性", "责任感"] },
+      { text: "先找资料和案例补齐认知", traits: ["求知欲", "洞察力"] },
+      { text: "主动约相关人对齐预期", traits: ["开放性", "说服力"] },
+      { text: "先独立试出一个最小方案", traits: ["独立性", "决断力"] },
+    ],
+  },
+  {
+    text: "当工作量突然增加时，你更优先采用哪些方式调整？",
+    items: [
+      { text: "重新排优先级，先保证关键交付", traits: ["条理性", "抗压性"] },
+      { text: "主动说明资源缺口，争取支持", traits: ["开放性", "信任感"] },
+      { text: "延长投入，尽量按原目标完成", traits: ["意志力", "成功愿望"] },
+      { text: "检查可能的风险和遗漏点", traits: ["审慎性", "责任感"] },
+    ],
+  },
+  {
+    text: "参与团队讨论时，以下做法与你的自然顺序更接近的是？",
+    items: [
+      { text: "先听完不同意见再回应", traits: ["同理心", "谦逊度"] },
+      { text: "提出自己的判断并推动结论", traits: ["说服力", "决断力"] },
+      { text: "指出方案中可能被忽略的问题", traits: ["批判性", "理性分析"] },
+      { text: "补充新的思路或替代方案", traits: ["创新性", "开放性"] },
+    ],
+  },
+  {
+    text: "面对陌生工具或新流程，你更倾向先做什么？",
+    items: [
+      { text: "系统学习规则和操作步骤", traits: ["求知欲", "规范意识"] },
+      { text: "直接尝试，在使用中摸索", traits: ["变化适应", "活力"] },
+      { text: "判断它对结果的实际价值", traits: ["理性分析", "洞察力"] },
+      { text: "向熟悉的人请教经验", traits: ["乐群性", "支持性"] },
+    ],
+  },
+  {
+    text: "如果你被要求优化一项已有工作流程，你更先关注？",
+    items: [
+      { text: "流程中最耗时或最容易出错的环节", traits: ["洞察力", "批判性"] },
+      { text: "是否可以引入更高效的新方法", traits: ["创新性", "前瞻性"] },
+      { text: "调整后是否仍符合制度要求", traits: ["规范意识", "审慎性"] },
+      { text: "相关同事是否愿意配合变化", traits: ["同理心", "说服力"] },
+    ],
+  },
+  {
+    text: "做一项长期任务时，以下哪种节奏更符合你的偏好？",
+    items: [
+      { text: "设置阶段目标并持续追踪进展", traits: ["成功愿望", "条理性"] },
+      { text: "保持稳定节奏，减少情绪起伏", traits: ["情绪稳定", "恢复力"] },
+      { text: "不断寻找新的改进空间", traits: ["求知欲", "创新性"] },
+      { text: "遇到阻力也尽量坚持推进", traits: ["意志力", "抗压性"] },
+    ],
+  },
+  {
+    text: "当别人对你的成果提出修改意见时，你通常会先？",
+    items: [
+      { text: "确认对方的真实需求和理由", traits: ["开放性", "同理心"] },
+      { text: "判断哪些建议真正影响结果", traits: ["理性分析", "批判性"] },
+      { text: "快速调整并补充完善", traits: ["变化适应", "责任感"] },
+      { text: "复盘自己前期哪里考虑不足", traits: ["谦逊度", "洞察力"] },
+    ],
+  },
+  {
+    text: "进入一个新的组织或团队时，你更自然的适应方式是？",
+    items: [
+      { text: "主动认识关键合作对象", traits: ["乐群性", "开放性"] },
+      { text: "先熟悉规则、流程和边界", traits: ["规范意识", "审慎性"] },
+      { text: "观察团队目标和隐性期待", traits: ["洞察力", "前瞻性"] },
+      { text: "尽快找到可以独立贡献的任务", traits: ["独立性", "主动性"] },
+    ],
+  },
+];
 
 const state = {
   step: "intro",
   scenarioAnswers: Array(scenarioQuestions.length).fill(null),
   forcedAnswers: forcedGroups.map(() => ({ most: null, least: null })),
+  rankingAnswers: rankingGroups.map((group) => Array(group.items.length).fill(null)),
   report: null,
 };
 
@@ -238,9 +376,12 @@ const statusText = {
   resume: "填写简历信息",
   scenario: "情境题进行中",
   forced: "词语题进行中",
+  ranking: "排序题进行中",
   loading: "正在生成报告",
   report: "报告已生成",
 };
+
+const assessmentSteps = ["resume", "scenario", "forced", "ranking"];
 
 function $(selector) {
   return document.querySelector(selector);
@@ -256,7 +397,23 @@ function showStep(step) {
     panel.classList.toggle("active", panel.dataset.step === step);
   });
   $("#statusPill").textContent = statusText[step];
+  updateAssessmentStepper(step);
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateAssessmentStepper(step) {
+  const currentIndex = assessmentSteps.includes(step)
+    ? assessmentSteps.indexOf(step)
+    : ["loading", "report"].includes(step)
+      ? assessmentSteps.length
+      : -1;
+  document.querySelectorAll("[data-stepper]").forEach((item, index) => {
+    item.classList.toggle("active", index === currentIndex);
+    item.classList.toggle("done", currentIndex > index);
+  });
+  document.querySelectorAll(".stepper-line").forEach((line, index) => {
+    line.classList.toggle("done", currentIndex > index);
+  });
 }
 
 function renderScenarioQuestions() {
@@ -317,16 +474,85 @@ function renderForcedQuestions() {
   updateForcedProgress();
 }
 
+function renderRankingQuestions() {
+  const list = $("#rankingList");
+  list.innerHTML = rankingGroups
+    .map(
+      (group, groupIndex) => `
+        <article class="ranking-card" data-ranking="${groupIndex}">
+          <h3>${groupIndex + 1}. ${group.text}</h3>
+          <div class="ranking-items">
+            ${group.items
+              .map(
+                (item, itemIndex) => `
+                  <label class="rank-row">
+                    <span>${item.text}</span>
+                    <select data-rank-group="${groupIndex}" data-rank-item="${itemIndex}" aria-label="为${item.text}选择排序">
+                      <option value="">排序</option>
+                      ${[1, 2, 3, 4]
+                        .map(
+                          (rank) => `
+                            <option value="${rank}" ${state.rankingAnswers[groupIndex][itemIndex] === rank ? "selected" : ""}>
+                              第 ${rank} 位
+                            </option>
+                          `,
+                        )
+                        .join("")}
+                    </select>
+                  </label>
+                `,
+              )
+              .join("")}
+          </div>
+        </article>
+      `,
+    )
+    .join("");
+  updateRankingProgress();
+}
+
 function updateScenarioProgress() {
   const done = state.scenarioAnswers.filter((answer) => answer !== null).length;
   $("#scenarioProgress").style.width = `${(done / scenarioQuestions.length) * 100}%`;
   $("#scenarioCount").textContent = `${done} / ${scenarioQuestions.length}`;
+  updateCompletionHint("scenarioHint", done, scenarioQuestions.length, "题", "本部分已完成，可以进入下一步。");
+  updateActionButton("scenarioNextBtn", done === scenarioQuestions.length, "进入词语测评");
 }
 
 function updateForcedProgress() {
   const done = state.forcedAnswers.filter((answer) => answer.most && answer.least && answer.most !== answer.least).length;
   $("#forcedProgress").style.width = `${(done / forcedGroups.length) * 100}%`;
   $("#forcedCount").textContent = `${done} / ${forcedGroups.length}`;
+  updateCompletionHint("forcedHint", done, forcedGroups.length, "组", "本部分已完成，可以进入下一步。");
+  updateActionButton("forcedNextBtn", done === forcedGroups.length, "进入排序测评");
+}
+
+function rankingGroupIsComplete(answer) {
+  const valid = answer.filter((rank) => rank !== null);
+  return valid.length === 4 && new Set(valid).size === 4;
+}
+
+function updateRankingProgress() {
+  const done = state.rankingAnswers.filter(rankingGroupIsComplete).length;
+  $("#rankingProgress").style.width = `${(done / rankingGroups.length) * 100}%`;
+  $("#rankingCount").textContent = `${done} / ${rankingGroups.length}`;
+  updateCompletionHint("rankingHint", done, rankingGroups.length, "组", "本部分已完成，可以生成评估报告。");
+  updateActionButton("generateBtn", done === rankingGroups.length, "生成评估报告");
+}
+
+function updateCompletionHint(elementId, done, total, unit, completeText) {
+  const hint = $(`#${elementId}`);
+  if (!hint) return;
+  const remaining = total - done;
+  hint.classList.toggle("complete", remaining === 0);
+  hint.textContent = remaining === 0 ? completeText : `还剩 ${remaining} ${unit}未完成。`;
+}
+
+function updateActionButton(buttonId, isReady, readyText) {
+  const button = $(`#${buttonId}`);
+  if (!button) return;
+  button.disabled = !isReady;
+  button.textContent = isReady ? readyText : "请先完成本部分";
 }
 
 function getEmptyScores() {
@@ -499,10 +725,39 @@ function extractResumeProfile(text) {
   };
 }
 
-function analyzeResume() {
+function mergeResumeProfile(aiProfile, fallbackProfile) {
+  return {
+    english: aiProfile?.english?.length ? aiProfile.english : fallbackProfile.english,
+    skills: aiProfile?.skills?.length ? aiProfile.skills : fallbackProfile.skills,
+  };
+}
+
+async function extractResumeProfileWithAI(text) {
+  const fallbackProfile = extractResumeProfile(text);
+  if (!text.trim()) return fallbackProfile;
+
+  try {
+    const response = await fetch("/api/recognize-resume", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ resumeText: text }),
+    });
+    if (!response.ok) throw new Error("AI resume recognition failed");
+    const data = await response.json();
+    return mergeResumeProfile(data.profile, fallbackProfile);
+  } catch (error) {
+    console.warn("Using local resume extraction fallback:", error);
+    return fallbackProfile;
+  }
+}
+
+async function analyzeResume() {
   const role = $("#targetRole").value.trim();
+  const requirements = $("#jobRequirements").value.trim();
   const text = $("#resumeText").value.trim();
-  const lower = `${role} ${text}`.toLowerCase();
+  const lower = `${role} ${requirements} ${text}`.toLowerCase();
   const keywordGroups = [
     ["人力", "招聘", "培训", "绩效", "薪酬", "员工关系", "hr"],
     ["运营", "活动", "用户", "社群", "数据", "增长", "内容"],
@@ -515,19 +770,21 @@ function analyzeResume() {
     0,
   );
   const lengthScore = text.length > 500 ? 12 : text.length > 220 ? 8 : text.length > 60 ? 4 : 0;
-  const roleScore = role && text.includes(role.slice(0, 2)) ? 8 : 0;
-  const match = clamp(48 + hitCount * 4 + lengthScore + roleScore, 35, 96);
+  const roleScore = role && `${requirements} ${text}`.includes(role.slice(0, 2)) ? 8 : 0;
+  const requirementScore = requirements.length > 80 ? 8 : requirements.length > 30 ? 5 : 0;
+  const match = clamp(48 + hitCount * 4 + lengthScore + roleScore + requirementScore, 35, 96);
   return {
-    role: role || "目标岗位",
+    role: role || "招聘岗位",
     name: $("#candidateName").value.trim() || "候选者",
+    requirements,
     text,
     match: Math.round(match),
     hitCount,
-    profile: extractResumeProfile(text),
+    profile: await extractResumeProfileWithAI(text),
   };
 }
 
-function buildReport() {
+async function buildReport() {
   const scores = getEmptyScores();
   state.scenarioAnswers.forEach((answer, index) => {
     if (answer !== null) {
@@ -538,7 +795,12 @@ function buildReport() {
     if (answer.most && wordTraitMap[answer.most]) addTraits(scores, wordTraitMap[answer.most], 1.05);
     if (answer.least && wordTraitMap[answer.least]) addTraits(scores, wordTraitMap[answer.least], -0.8);
   });
-
+  const rankWeights = { 1: 0.95, 2: 0.35, 3: -0.15, 4: -0.6 };
+  state.rankingAnswers.forEach((answer, groupIndex) => {
+    answer.forEach((rank, itemIndex) => {
+      if (rank) addTraits(scores, rankingGroups[groupIndex].items[itemIndex].traits, rankWeights[rank]);
+    });
+  });
   Object.keys(scores).forEach((trait) => {
     scores[trait] = Number(clamp(scores[trait] + (Math.random() * 0.6 - 0.3)).toFixed(1));
   });
@@ -549,7 +811,7 @@ function buildReport() {
     moduleScores[key] = Number(average.toFixed(1));
   });
 
-  const resume = analyzeResume();
+  const resume = await analyzeResume();
   const moduleAverage =
     Object.values(moduleScores).reduce((sum, score) => sum + score, 0) / Object.values(moduleScores).length;
   const overall = Math.round(moduleAverage * 7 + resume.match * 0.3);
@@ -582,7 +844,7 @@ function createSummary(resume, highTraits, lowTraits, topModules) {
     .slice(0, 2)
     .map(([trait]) => trait)
     .join("、");
-  return `${resume.name}整体呈现出较明显的${topModules.join("与")}优势，${strengths}表现较突出，适合在目标清晰、反馈及时且允许持续学习的环境中发挥价值。结合简历与测评结果，其对${resume.role}的适配度具有一定参考价值。后续可重点关注${watch}相关情境下的表现，通过结构化面试进一步验证真实工作习惯。`;
+  return `${resume.name}整体呈现出较明显的${topModules.join("与")}优势，${strengths}表现较突出，适合在目标清晰、反馈及时且允许持续学习的实习环境中发挥价值。结合岗位要求、简历与测评结果，其对${resume.role}的匹配情况具有一定参考价值。企业后续可重点关注${watch}相关情境下的表现，并通过结构化面试或实习任务进一步验证真实工作习惯。`;
 }
 
 function traitLabel(score) {
@@ -591,59 +853,135 @@ function traitLabel(score) {
   return "发展项";
 }
 
-function renderLineChart(report) {
-  const svg = $("#lineChart");
+function getFitLevel(report) {
+  const role = report.resume.role;
+  if (report.overall >= 82) {
+    return {
+      label: "高度适配",
+      text: `当前画像与${role}匹配度较高，建议进入后续面试或实习任务验证。`,
+    };
+  }
+  if (report.overall >= 72) {
+    return {
+      label: "较为适配",
+      text: `当前画像与${role}具有较好匹配基础，建议结合经历细节进一步确认。`,
+    };
+  }
+  if (report.overall >= 62) {
+    return {
+      label: "有潜力但需补强",
+      text: `当前画像具备一定发展潜力，建议重点观察短板维度在真实任务中的表现。`,
+    };
+  }
+  return {
+    label: "建议进一步探索",
+    text: `当前画像与${role}的匹配信号仍需更多经历和能力证据支持。`,
+  };
+}
+
+function renderRadarChart(report) {
+  const svg = $("#radarChart");
+  const legend = $("#radarLegend");
   const entries = Object.entries(report.moduleScores);
-  const width = 760;
-  const height = 280;
-  const padding = { left: 58, right: 36, top: 28, bottom: 62 };
-  const innerWidth = width - padding.left - padding.right;
-  const innerHeight = height - padding.top - padding.bottom;
-  const points = entries.map(([key, score], index) => {
-    const x = padding.left + (innerWidth / (entries.length - 1)) * index;
-    const y = padding.top + innerHeight - (score / 10) * innerHeight;
-    return { key, score, x, y };
-  });
-  const path = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
+  const centerX = 180;
+  const centerY = 144;
+  const radius = 92;
+  const angleStep = (Math.PI * 2) / entries.length;
+  const polygonPoints = (scale) =>
+    entries
+      .map((_, index) => {
+        const angle = -Math.PI / 2 + angleStep * index;
+        return `${centerX + Math.cos(angle) * radius * scale},${centerY + Math.sin(angle) * radius * scale}`;
+      })
+      .join(" ");
+  const scorePoints = entries
+    .map(([_, score], index) => {
+      const angle = -Math.PI / 2 + angleStep * index;
+      const scale = score / 10;
+      return `${centerX + Math.cos(angle) * radius * scale},${centerY + Math.sin(angle) * radius * scale}`;
+    })
+    .join(" ");
+  const axes = entries
+    .map(([key, score], index) => {
+      const angle = -Math.PI / 2 + angleStep * index;
+      const axisX = centerX + Math.cos(angle) * radius;
+      const axisY = centerY + Math.sin(angle) * radius;
+      const labelX = centerX + Math.cos(angle) * (radius + 34);
+      const labelY = centerY + Math.sin(angle) * (radius + 28);
+      return `
+        <line x1="${centerX}" y1="${centerY}" x2="${axisX}" y2="${axisY}" stroke="#dfe8ee" />
+        <text x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" fill="${modules[key].color}">${modules[key].name}</text>
+        <text x="${labelX}" y="${labelY + 17}" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#627181">${score}</text>
+      `;
+    })
+    .join("");
+
   svg.innerHTML = `
-    <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#dfe8ee" />
-    <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#dfe8ee" />
-    ${[2, 4, 6, 8, 10]
-      .map((tick) => {
-        const y = padding.top + innerHeight - (tick / 10) * innerHeight;
-        return `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#edf1f3" />
-          <text x="24" y="${y + 5}" font-size="13" fill="#627181">${tick}</text>`;
+    ${[0.25, 0.5, 0.75, 1]
+      .map((scale) => `<polygon points="${polygonPoints(scale)}" fill="none" stroke="#edf1f3" />`)
+      .join("")}
+    ${axes}
+    <polygon points="${scorePoints}" fill="rgba(36, 184, 176, 0.22)" stroke="#24b8b0" stroke-width="4" stroke-linejoin="round" />
+    ${entries
+      .map(([key, score], index) => {
+        const angle = -Math.PI / 2 + angleStep * index;
+        const pointRadius = radius * (score / 10);
+        return `<circle cx="${centerX + Math.cos(angle) * pointRadius}" cy="${centerY + Math.sin(angle) * pointRadius}" r="5" fill="${modules[key].color}" />`;
       })
       .join("")}
-    <path d="${path}" fill="none" stroke="#24b8b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-    ${points
-      .map(
-        (point) => `
-          <circle cx="${point.x}" cy="${point.y}" r="8" fill="#fff" stroke="${modules[point.key].color}" stroke-width="4" />
-          <text x="${point.x}" y="${point.y - 16}" text-anchor="middle" font-size="16" font-weight="800" fill="#17212b">${point.score}</text>
-          <text x="${point.x}" y="${height - 28}" text-anchor="middle" font-size="16" font-weight="800" fill="${modules[point.key].color}">${modules[point.key].name}</text>
-        `,
-      )
-      .join("")}
+  `;
+  legend.innerHTML = entries
+    .map(([key, score]) => `<span><i style="background:${modules[key].color}"></i>${modules[key].name} ${score}</span>`)
+    .join("");
+}
+
+function renderModuleSnapshot(report) {
+  const sortedModules = Object.entries(report.moduleScores).sort((a, b) => b[1] - a[1]);
+  const [topKey, topScore] = sortedModules[0];
+  const [watchKey, watchScore] = sortedModules[sortedModules.length - 1];
+  const spread = Number((topScore - watchScore).toFixed(1));
+  const topTraits = report.highTraits
+    .slice(0, 2)
+    .map(([trait]) => trait)
+    .join("、");
+  const watchTraits = report.lowTraits
+    .slice(0, 2)
+    .map(([trait]) => trait)
+    .join("、");
+
+  $("#moduleSnapshot").innerHTML = `
+    <div class="snapshot-item">
+      <span>优势模块</span>
+      <strong>${modules[topKey].name} ${topScore}</strong>
+      <p>与${topTraits}等核心特征相互支撑，可作为候选者后续评估中的重点优势。</p>
+    </div>
+    <div class="snapshot-item">
+      <span>发展观察</span>
+      <strong>${modules[watchKey].name} ${watchScore}</strong>
+      <p>建议结合${watchTraits}设计追问或任务观察，验证其调整和学习能力。</p>
+    </div>
+    <div class="snapshot-item">
+      <span>轮廓差异</span>
+      <strong>${spread} 分</strong>
+      <p>${spread >= 2 ? "能力轮廓较有侧重，适合突出优势场景。" : "五大模块较均衡，适合强调综合稳定性。"}</p>
+    </div>
   `;
 }
 
 function renderCandidateReport(report) {
+  const fitLevel = getFitLevel(report);
   $("#reportTitle").textContent = `${report.resume.name}的人才全景评估报告`;
   $("#reportSummary").textContent = report.summary;
   $("#overallScore").textContent = report.overall;
+  $("#fitLevel").textContent = fitLevel.label;
+  $("#fitLevelText").textContent = fitLevel.text;
   $("#traitTags").innerHTML = report.highTraits
     .map(([trait, score]) => `<span class="tag">${trait} ${score}</span>`)
     .join("");
-  $("#fitList").innerHTML = [
-    `适合${report.resume.role}中目标明确、节奏清晰的任务场景。`,
-    "适合需要持续跟进、信息整理、跨部门协作的工作环境。",
-    "在给予阶段性反馈和成长空间时，潜力更容易被激发。",
-  ]
-    .map((item) => `<li>${item}</li>`)
-    .join("");
-  renderLineChart(report);
+  renderRadarChart(report);
+  renderModuleSnapshot(report);
   renderResumeProfile(report.resume.profile);
+  renderEnterpriseAdvice(report);
   renderModuleDetails(report);
 }
 
@@ -666,10 +1004,100 @@ function renderResumeProfile(profile) {
     : `<p class="resume-empty">未在简历中识别到明确技能工具。</p>`;
 }
 
+function createEnterpriseAdvice(report) {
+  const sortedModules = Object.entries(report.moduleScores).sort((a, b) => b[1] - a[1]);
+  const [topKey] = sortedModules[0];
+  const [watchKey] = sortedModules[sortedModules.length - 1];
+  const topTraits = report.highTraits.slice(0, 2).map(([trait]) => trait).join("、");
+  const watchTraits = report.lowTraits.slice(0, 2).map(([trait]) => trait).join("、");
+  const role = report.resume.role;
+  const decision =
+    report.overall >= 82
+      ? "建议进入后续面试或实习任务验证，可作为重点候选人继续观察。"
+      : report.overall >= 72
+        ? "建议进入下一轮筛选，并结合经历细节确认岗位相关能力。"
+        : report.overall >= 62
+          ? "建议补充结构化面试或短任务验证，再判断是否进入实习安排。"
+          : "建议谨慎推进，优先补充经历证据和关键能力验证。";
+
+  return [
+    {
+      title: "推荐决策",
+      items: [
+        `${report.resume.name}当前综合评估为 ${report.overall} 分，结论等级为“${getFitLevel(report).label}”。`,
+        decision,
+      ],
+    },
+    {
+      title: "面试验证重点",
+      items: [
+        `围绕${watchTraits}设计追问，重点了解候选者在压力、变化或复杂任务中的真实处理方式。`,
+        "建议要求候选者用具体经历说明任务背景、个人行动、结果反馈和复盘调整。",
+      ],
+    },
+    {
+      title: "实习任务匹配",
+      items: [
+        `${modules[topKey].name}表现相对突出，可优先安排与${topTraits}相关的任务场景进行观察。`,
+        `若岗位为${role}，可通过信息整理、沟通协作、流程跟进或小型项目任务验证适配度。`,
+      ],
+    },
+    {
+      title: "管理与培养建议",
+      items: [
+        `对${modules[watchKey].name}相关表现给予阶段性反馈，帮助候选者明确改进方向。`,
+        "实习初期建议提供清晰目标、交付标准和复盘节点，便于观察学习速度与稳定性。",
+      ],
+    },
+  ];
+}
+
+function renderEnterpriseAdvice(report) {
+  $("#enterpriseAdviceGrid").innerHTML = createEnterpriseAdvice(report)
+    .map(
+      (section) => `
+        <article class="enterprise-advice-item">
+          <h4>${section.title}</h4>
+          <ul>
+            ${section.items.map((item) => `<li>${item}</li>`).join("")}
+          </ul>
+        </article>
+      `,
+    )
+    .join("");
+}
+
+function renderScoreSources(moduleName, score) {
+  return `
+    <div class="score-source">
+      <div class="score-source-title">
+        <strong>测评来源解释</strong>
+        <span>${moduleName} ${score} 分</span>
+      </div>
+      <div class="source-bars">
+        ${scoreSourceWeights
+          .map(
+            (source) => `
+              <div class="source-row">
+                <div class="source-label">
+                  <span>${source.name}</span>
+                  <b>${source.value}%</b>
+                </div>
+                <div class="source-track"><i style="width:${source.value}%"></i></div>
+              </div>
+            `,
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
 function renderModuleDetails(report) {
   $("#moduleDetails").innerHTML = Object.entries(modules)
     .map(([key, module]) => {
       const traits = module.traits.map((trait) => [trait, report.scores[trait]]);
+      const moduleScore = report.moduleScores[key];
       const explanationsHtml = traits
         .map(([trait, score]) => {
           const isLow = score < 5.5;
@@ -688,8 +1116,9 @@ function renderModuleDetails(report) {
               <h3>${module.name}</h3>
               <p>${module.traits.join(" / ")}</p>
             </div>
-            <div class="module-score" style="background:${module.color}">${report.moduleScores[key]}</div>
+            <div class="module-score" style="background:${module.color}">${moduleScore}</div>
           </div>
+          ${renderScoreSources(module.name, moduleScore)}
           <div class="subtrait-list">
             <div class="bar-list">
               ${traits
@@ -736,18 +1165,42 @@ function validateForced() {
   return false;
 }
 
+function validateRanking() {
+  const firstMissing = state.rankingAnswers.findIndex((answer) => !rankingGroupIsComplete(answer));
+  if (firstMissing === -1) return true;
+  const card = document.querySelector(`[data-ranking="${firstMissing}"]`);
+  card.classList.add("invalid");
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => card.classList.remove("invalid"), 1200);
+  return false;
+}
+
+function scrollToNextCard(attributeName, nextIndex) {
+  const nextCard = document.querySelector(`[${attributeName}="${nextIndex}"]`);
+  if (!nextCard) return;
+  setTimeout(() => {
+    nextCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 80);
+}
+
 function fillDemo() {
-  $("#targetRole").value = "人力资源专员";
+  $("#targetRole").value = "人力资源实习生";
   $("#candidateName").value = "陈同学";
+  $("#jobRequirements").value =
+    "招聘人力资源实习生，要求具备较强沟通意识、执行力、责任感和信息整理能力，能够协助招聘信息发布、简历初筛、面试邀约、候选人沟通和招聘数据维护。熟悉 Excel 或数据整理工具者优先。";
   $("#resumeText").value =
     "本科人力资源管理专业，曾在互联网公司人力资源部门实习三个月，担任人力资源实习生，参与招聘信息发布、简历初筛、面试邀约与候选人沟通。曾在校园招聘项目中担任项目执行助理，负责签到表、面试反馈表和候选人信息维护。英语能力：雅思 7.5。熟悉 Excel、Python、Stata、SPSS 数据整理和问卷分析，曾在课程项目中完成员工培训需求调研，使用问卷收集数据并输出汇报。具备较强沟通意识、责任感和学习主动性。";
-  state.scenarioAnswers = [0, 1, 2, 0, 0, 3, 1, 0, 3, 1, 2, 1];
+  state.scenarioAnswers = scenarioQuestions.map((_, index) => [0, 1, 2, 0, 0, 3, 1, 0, 3, 1, 2, 1, 1, 0, 2, 0][index] ?? 0);
   state.forcedAnswers = forcedGroups.map((group, index) => ({
     most: group[index % 4],
     least: group[(index + 2) % 4],
   }));
+  state.rankingAnswers = rankingGroups.map((group, groupIndex) =>
+    group.items.map((_, itemIndex) => ((itemIndex + groupIndex) % 4) + 1),
+  );
   renderScenarioQuestions();
   renderForcedQuestions();
+  renderRankingQuestions();
   showStep("resume");
 }
 
@@ -760,6 +1213,7 @@ function bindEvents() {
 
     if (next) {
       if (next.dataset.next === "forced" && !validateScenario()) return;
+      if (next.dataset.next === "ranking" && !validateForced()) return;
       showStep(next.dataset.next);
     }
     if (prev) showStep(prev.dataset.prev);
@@ -767,6 +1221,7 @@ function bindEvents() {
       const questionIndex = Number(scenario.dataset.scenario);
       state.scenarioAnswers[questionIndex] = Number(scenario.dataset.option);
       renderScenarioQuestions();
+      scrollToNextCard("data-question", questionIndex + 1);
     }
     if (forced) {
       const groupIndex = Number(forced.dataset.group);
@@ -780,32 +1235,73 @@ function bindEvents() {
         if (state.forcedAnswers[groupIndex].most === word) state.forcedAnswers[groupIndex].most = null;
       }
       renderForcedQuestions();
+      const answer = state.forcedAnswers[groupIndex];
+      if (answer.most && answer.least && answer.most !== answer.least) {
+        scrollToNextCard("data-forced", groupIndex + 1);
+      }
     }
   });
 
+  document.addEventListener("change", (event) => {
+    const rankSelect = event.target.closest("[data-rank-group]");
+    if (!rankSelect) return;
+    const groupIndex = Number(rankSelect.dataset.rankGroup);
+    const itemIndex = Number(rankSelect.dataset.rankItem);
+    state.rankingAnswers[groupIndex][itemIndex] = rankSelect.value ? Number(rankSelect.value) : null;
+    renderRankingQuestions();
+  });
+
   $("#fillDemoBtn").addEventListener("click", fillDemo);
-  $("#generateBtn").addEventListener("click", () => {
+  $("#generateBtn").addEventListener("click", async () => {
+    if (!validateScenario()) return;
     if (!validateForced()) return;
+    if (!validateRanking()) return;
     showStep("loading");
-    const messages = ["识别简历关键词与岗位相关性...", "计算五大模块与 30 个子维度分数...", "生成全景人才画像报告..."];
+    const messages = [
+      "识别简历中的英语能力和技能工具...",
+      "整合情境题、迫选题和排序题...",
+      "计算五大模块与 30 个子维度分数...",
+      "生成全景人才画像报告...",
+    ];
     let index = 0;
+    let progress = 8;
+    let targetProgress = 18;
+    const setLoadingProgress = (value) => {
+      progress = Math.max(0, Math.min(100, value));
+      $("#loadingProgressBar").style.width = `${progress}%`;
+      $("#loadingPercent").textContent = `${Math.round(progress)}%`;
+    };
     $("#loadingText").textContent = messages[index];
-    const timer = setInterval(() => {
+    setLoadingProgress(progress);
+    const messageTimer = setInterval(() => {
       index += 1;
+      targetProgress = Math.min(88, 18 + index * 22);
       $("#loadingText").textContent = messages[index] || messages[messages.length - 1];
     }, 650);
+    const progressTimer = setInterval(() => {
+      const nextProgress = progress + (targetProgress - progress) * 0.18;
+      setLoadingProgress(nextProgress);
+    }, 90);
+    const reportPromise = buildReport();
+    const minimumLoading = new Promise((resolve) => setTimeout(resolve, 2200));
+    state.report = await reportPromise;
+    await minimumLoading;
+    clearInterval(messageTimer);
+    clearInterval(progressTimer);
+    $("#loadingText").textContent = "报告生成完成，正在整理展示...";
+    setLoadingProgress(100);
     setTimeout(() => {
-      clearInterval(timer);
-      state.report = buildReport();
       renderReport(state.report);
       showStep("report");
-    }, 1900);
+    }, 260);
   });
   $("#restartBtn").addEventListener("click", () => {
     state.scenarioAnswers = Array(scenarioQuestions.length).fill(null);
     state.forcedAnswers = forcedGroups.map(() => ({ most: null, least: null }));
+    state.rankingAnswers = rankingGroups.map((group) => Array(group.items.length).fill(null));
     renderScenarioQuestions();
     renderForcedQuestions();
+    renderRankingQuestions();
     showStep("intro");
   });
   $("#printBtn").addEventListener("click", () => window.print());
@@ -822,4 +1318,6 @@ function bindEvents() {
 
 renderScenarioQuestions();
 renderForcedQuestions();
+renderRankingQuestions();
+updateAssessmentStepper(state.step);
 bindEvents();

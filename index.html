@@ -19,15 +19,37 @@
         <div class="status-pill" id="statusPill">测评未开始</div>
       </header>
 
+      <nav class="assessment-stepper" aria-label="测评进度">
+        <div class="stepper-item" data-stepper="resume">
+          <span>1</span>
+          <strong>简历信息</strong>
+        </div>
+        <div class="stepper-line"></div>
+        <div class="stepper-item" data-stepper="scenario">
+          <span>2</span>
+          <strong>情境测评</strong>
+        </div>
+        <div class="stepper-line"></div>
+        <div class="stepper-item" data-stepper="forced">
+          <span>3</span>
+          <strong>词语测评</strong>
+        </div>
+        <div class="stepper-line"></div>
+        <div class="stepper-item" data-stepper="ranking">
+          <span>4</span>
+          <strong>排序测评</strong>
+        </div>
+      </nav>
+
       <main>
         <section class="step-panel active" data-step="intro">
           <div class="intro-grid">
             <div class="intro-copy">
               <p class="section-kicker">AI 辅助招聘与职业发展</p>
-              <h2>上传简历，完成测评，生成全方位人才画像。</h2>
+              <h2>录入招聘岗位与候选人材料，生成实习生评估报告。</h2>
               <p>
-                系统会结合简历信息、职场情境选择和四词迫选题，输出总体评价、五大模块分数、
-                30 个子维度解释，以及候选者的简历背景画像。
+                系统会结合岗位要求、候选人简历、职场情境选择、四词迫选和工作偏好排序，
+                输出总体评价、五大模块分数、30 个子维度解释，以及企业后续筛选建议。
               </p>
               <div class="intro-actions">
                 <button class="primary-btn" data-next="resume">开始测评</button>
@@ -56,29 +78,37 @@
         <section class="step-panel" data-step="resume">
           <div class="panel-heading">
             <p class="section-kicker">Step 1 / 4</p>
-            <h2>填写目标岗位与简历信息</h2>
-            <p>简历信息用于补充岗位匹配度，不会替代测评题对人格与行为倾向的判断。</p>
+            <h2>录入招聘岗位与候选人信息</h2>
+            <p>岗位要求和简历材料用于补充企业筛选判断，不会替代测评题对人格与行为倾向的评估。</p>
           </div>
           <div class="form-grid">
             <label>
-              目标岗位
-              <input id="targetRole" type="text" placeholder="例如：人力资源专员、运营实习生、产品助理" />
+              招聘岗位
+              <input id="targetRole" type="text" placeholder="例如：人力资源实习生、运营实习生、产品实习生" />
             </label>
             <label>
-              候选人姓名或昵称
-              <input id="candidateName" type="text" placeholder="例如：陈同学" />
+              候选人姓名
+              <input id="candidateName" type="text" placeholder="例如：陈同学、候选人 A" />
             </label>
           </div>
+          <label>
+            岗位要求 / 任职标准
+            <textarea
+              id="jobRequirements"
+              rows="5"
+              placeholder="例如：需要较强沟通能力、执行力和 Excel 使用能力，能协助招聘流程、候选人沟通、信息整理与数据统计。"
+            ></textarea>
+          </label>
           <label class="resume-upload">
-            <span>上传简历文件（原型展示入口）</span>
+            <span>上传候选人简历文件（原型展示入口）</span>
             <input id="resumeFile" type="file" accept=".txt,.pdf,.doc,.docx" />
           </label>
           <label>
-            粘贴简历文本
+            粘贴候选人简历文本
             <textarea
               id="resumeText"
               rows="10"
-              placeholder="粘贴教育经历、实习经历、项目经验、技能证书等内容。"
+              placeholder="粘贴候选人的教育背景、实习经历、项目经验、技能证书等内容。"
             ></textarea>
           </label>
           <div class="nav-row">
@@ -95,12 +125,13 @@
           </div>
           <div class="progress-wrap">
             <div class="progress-bar"><span id="scenarioProgress"></span></div>
-            <strong id="scenarioCount">0 / 12</strong>
+            <strong id="scenarioCount">0 / 16</strong>
           </div>
+          <p id="scenarioHint" class="completion-hint">还剩 16 题未完成</p>
           <div id="scenarioList" class="question-list"></div>
           <div class="nav-row">
             <button class="ghost-btn" data-prev="resume">返回</button>
-            <button class="primary-btn" data-next="forced">进入词语测评</button>
+            <button class="primary-btn" id="scenarioNextBtn" data-next="forced">进入词语测评</button>
           </div>
         </section>
 
@@ -112,11 +143,30 @@
           </div>
           <div class="progress-wrap">
             <div class="progress-bar"><span id="forcedProgress"></span></div>
-            <strong id="forcedCount">0 / 10</strong>
+            <strong id="forcedCount">0 / 14</strong>
           </div>
+          <p id="forcedHint" class="completion-hint">还剩 14 组未完成</p>
           <div id="forcedList" class="forced-list"></div>
           <div class="nav-row">
             <button class="ghost-btn" data-prev="scenario">返回</button>
+            <button class="primary-btn" id="forcedNextBtn" data-next="ranking">进入排序测评</button>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="ranking">
+          <div class="panel-heading compact">
+            <p class="section-kicker">Step 4 / 4</p>
+            <h2>工作偏好排序</h2>
+            <p>每组情境中，请把四种做法按“更像你会优先考虑的顺序”排为 1 到 4 名。</p>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><span id="rankingProgress"></span></div>
+            <strong id="rankingCount">0 / 8</strong>
+          </div>
+          <p id="rankingHint" class="completion-hint">还剩 8 组未完成</p>
+          <div id="rankingList" class="ranking-list"></div>
+          <div class="nav-row">
+            <button class="ghost-btn" data-prev="forced">返回</button>
             <button class="primary-btn" id="generateBtn">生成评估报告</button>
           </div>
         </section>
@@ -127,6 +177,10 @@
             <p class="section-kicker">AI 正在整合信息</p>
             <h2>正在生成全景人才画像</h2>
             <p id="loadingText">识别简历关键词与岗位相关性...</p>
+            <div class="loading-progress" aria-label="报告生成进度">
+              <span id="loadingProgressBar"></span>
+            </div>
+            <strong id="loadingPercent" class="loading-percent">0%</strong>
           </div>
         </section>
 
@@ -137,30 +191,38 @@
               <h2 id="reportTitle">人才全景评估报告</h2>
               <p id="reportSummary"></p>
             </div>
-            <div class="report-score">
-              <span id="overallScore">0</span>
-              <small>综合评估</small>
+            <div class="report-result">
+              <div class="report-score">
+                <span id="overallScore">0</span>
+                <small>综合评估</small>
+              </div>
+              <div class="fit-level-card">
+                <span>结论等级</span>
+                <strong id="fitLevel">较为适配</strong>
+                <p id="fitLevelText">当前画像与招聘岗位具有一定匹配基础。</p>
+              </div>
             </div>
           </div>
 
           <div id="candidateView" class="report-view active">
             <section class="overview-grid">
-              <div class="chart-card">
-                <h3>五大模块总览</h3>
-                <svg id="lineChart" viewBox="0 0 760 280" role="img" aria-label="五大模块评分折线图"></svg>
+              <div class="chart-card radar-card">
+                <h3>能力轮廓雷达图</h3>
+                <svg id="radarChart" viewBox="0 0 360 300" role="img" aria-label="五大模块能力轮廓雷达图"></svg>
+                <div id="radarLegend" class="radar-legend"></div>
               </div>
               <div class="insight-card">
                 <h3>核心特征</h3>
                 <div id="traitTags" class="tag-cloud"></div>
-                <h3>适合的岗位环境</h3>
-                <ul id="fitList"></ul>
+                <h3>能力摘要</h3>
+                <div id="moduleSnapshot" class="module-snapshot"></div>
               </div>
             </section>
 
             <section class="resume-profile-card">
               <div class="section-title inline-title">
-                <h3>简历信息提取</h3>
-                <p>根据候选者上传的简历自动识别，用于补充人才画像的背景信息。</p>
+                <h3>候选人简历信息提取</h3>
+                <p>根据企业录入的候选人简历自动识别，用于补充人才画像和岗位评估背景。</p>
               </div>
               <div class="resume-profile-grid">
                 <article>
@@ -174,12 +236,34 @@
               </div>
             </section>
 
+            <section class="enterprise-advice-card">
+              <div class="section-title inline-title">
+                <h3>企业评估建议</h3>
+                <p>结合候选者测评结果，为企业后续筛选、面试验证和实习安排提供参考。</p>
+              </div>
+              <div id="enterpriseAdviceGrid" class="enterprise-advice-grid"></div>
+            </section>
+
             <section>
               <div class="section-title">
                 <h3>模块详解</h3>
                 <p>绿色代表相对高分项，黄色代表需要发展或情境化观察的项目。</p>
               </div>
               <div id="moduleDetails" class="module-details"></div>
+            </section>
+
+            <section class="report-note-card">
+              <div class="section-title inline-title">
+                <h3>报告说明 / 使用提醒</h3>
+                <p>本报告用于帮助企业了解候选者与实习岗位的适配情况，不作为唯一录用依据。</p>
+              </div>
+              <ul class="report-note-list">
+                <li>本报告基于情境判断题、四词迫选、工作偏好排序和简历关键词综合生成。</li>
+                <li>简历信息仅用于补充岗位背景与经历线索，不单独决定人格特质或行为倾向分数。</li>
+                <li>分数代表相对倾向强弱，不等同于绝对能力高低，也不代表固定不变的个人标签。</li>
+                <li>低分项表示在特定工作情境中可能需要更多支持、练习或观察，不等同于缺点。</li>
+                <li>建议结合真实经历、面试表达、后续实践反馈进一步验证和完善自我判断。</li>
+              </ul>
             </section>
           </div>
 
